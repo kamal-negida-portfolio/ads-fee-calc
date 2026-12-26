@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B1B33">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Ads Fee Calc">
+<title>حاسبة الإعلانات والنسبة</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0B1B33;--card:#12264A;--card2:#183262;--line:#24406f;--txt:#F2F5FA;--muted:#9FB0CC;--green:#10B981;--gold:#F5C451;--blue:#60A5FA}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--txt);font-family:'Cairo',system-ui,sans-serif}
+body{padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 24px);max-width:520px;margin:auto}
+h1{font-size:19px;margin:0 0 14px;font-weight:800}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px}
+.lbl{font-size:13px;color:var(--muted);margin:0 0 8px}
+.seg{display:flex;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:3px;margin-bottom:12px}
+.seg button{flex:1;border:0;background:none;color:var(--muted);font:700 14px 'Cairo';padding:9px 4px;border-radius:9px;cursor:pointer}
+.seg button.on{background:var(--green);color:#04281C}
+.inp{display:flex;align-items:center;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:0 14px}
+.inp:focus-within{border-color:var(--green)}
+.inp input{flex:1;background:none;border:0;color:var(--txt);font:800 28px 'Cairo';padding:10px 0;outline:none;direction:ltr;text-align:right;min-width:0}
+.inp span{color:var(--muted);font-size:14px;margin-inline-start:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{border:1px solid var(--line);background:var(--card2);color:var(--txt);font:700 16px 'Cairo';padding:8px 14px;border-radius:12px;cursor:pointer;min-width:58px}
+.chips button.on{background:var(--gold);color:#3a2a00;border-color:var(--gold)}
+.custom{display:flex;align-items:center;gap:8px;margin-top:10px}
+.custom .inp{flex:1}.custom .inp input{font-size:20px;padding:8px 0}
+.res{display:grid;gap:10px}
+.r{border-radius:16px;padding:14px;border:1px solid var(--line);background:var(--card)}
+.r .k{font-size:13px;color:var(--muted)}
+.r .v{font-size:30px;font-weight:800;direction:ltr;text-align:right;line-height:1.25}
+.r.ads{background:linear-gradient(135deg,#0E9F6E,#065F46);border:0}.r.ads .k{color:#d1fae5}
+.r.fee .v{color:var(--gold)}
+.r.tot .v{font-size:22px}
+.sub{font-size:12px;color:var(--muted);margin-top:4px}
+.btn{width:100%;border:0;border-radius:14px;padding:13px;font:700 15px 'Cairo';cursor:pointer;background:var(--card2);color:var(--txt);border:1px solid var(--line);margin-top:12px}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 20px);transform:translateX(-50%) translateY(120px);background:#fff;color:#0B1B33;padding:10px 18px;border-radius:12px;font-weight:700;transition:transform .25s}
+.toast.show{transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<h1>🧮 حاسبة الإعلانات والنسبة</h1>
+
+<section class="card">
+  <div class="seg" id="dirSeg">
+    <button data-v="have" class="on">معايا مبلغ</button>
+    <button data-v="want">عايز أصرف</button>
+  </div>
+  <div class="lbl" id="amtLbl">المبلغ اللي اتحوّل (شامل الأتعاب)</div>
+  <div class="inp"><input id="amt" type="text" inputmode="decimal" placeholder="0"><span>ج.م</span></div>
+</section>
+
+<section class="card">
+  <div class="lbl">نسبة الأتعاب</div>
+  <div class="chips" id="chips"></div>
+  <div class="custom"><div class="inp"><input id="rate" type="text" inputmode="decimal"><span>%</span></div></div>
+  <div class="lbl" style="margin-top:14px">النسبة بتتحسب إزاي؟</div>
+  <div class="seg" id="modeSeg" style="margin-bottom:0">
+    <button data-v="on" class="on">فوق الصرف</button>
+    <button data-v="of">من المبلغ كله</button>
+  </div>
+  <div class="sub" id="modeHint"></div>
+</section>
+
+<section class="res">
+  <div class="r ads"><div class="k">💸 الصرف على الإعلانات</div><div class="v" id="ads">0</div></div>
+  <div class="r fee"><div class="k">💰 الأتعاب</div><div class="v" id="fee">0</div></div>
+  <div class="r tot"><div class="k" id="totLbl">الإجمالي</div><div class="v" id="tot">0</div></div>
+</section>
+
+<button class="btn" id="copyBtn">📋 انسخ الحسبة</button>
+<div class="toast" id="toast"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const num=s=>{const v=parseFloat(String(s).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[,٬\s]/g,'').replace('٫','.'));return isNaN(v)?0:v};
+const fmt=n=>(Math.round((Number(n)||0)*100)/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const PRESETS=[10,15,17,20,25,30];
+let st=LS.get('afc.state',{dir:'have',mode:'on',rate:20,amt:''});
+
+function seg(id,key){$(id).querySelectorAll('button').forEach(b=>{b.classList.toggle('on',b.dataset.v===st[key]);b.onclick=()=>{st[key]=b.dataset.v;seg(id,key);calc()}})}
+function chips(){$('chips').innerHTML=PRESETS.map(p=>`<button data-p="${p}" class="${+st.rate===p?'on':''}">${p}%</button>`).join('');
+  $('chips').querySelectorAll('button').forEach(b=>b.onclick=()=>{st.rate=+b.dataset.p;$('rate').value=st.rate;chips();calc()})}
+
+function calc(){
+  const A=num($('amt').value), r=num($('rate').value)/100;
+  st.amt=$('amt').value; st.rate=num($('rate').value); LS.set('afc.state',st);
+  let ads,fee,tot;
+  if(st.dir==='have'){ tot=A;
+    if(st.mode==='on'){ads=A/(1+r);fee=ads*r}else{fee=A*r;ads=A-fee}
+  }else{ ads=A;
+    if(st.mode==='on'){fee=A*r;tot=A+fee}else{tot=r<1?A/(1-r):0;fee=tot-A}
+  }
+  $('amtLbl').textContent=st.dir==='have'?'المبلغ اللي اتحوّل (شامل الأتعاب)':'عايز تصرف كام على الإعلانات؟';
+  $('totLbl').textContent=st.dir==='have'?'المبلغ كله':'المفروض تطلب من العميل';
+  $('modeHint').textContent=st.mode==='on'
+    ?'زي ET و White Glow: الأتعاب نسبة من الصرف — مثلاً 12,000 على 20% = 10,000 صرف + 2,000 أتعاب'
+    :'الأتعاب نسبة من المبلغ كله — مثلاً 10,000 على 20% = 8,000 صرف + 2,000 أتعاب';
+  $('ads').textContent=fmt(ads);$('fee').textContent=fmt(fee);$('tot').textContent=fmt(tot);
+  window.__last={ads,fee,tot,r};
+}
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),1600)}
+$('copyBtn').onclick=async()=>{const l=window.__last;const t=`المبلغ: ${fmt(l.tot)} ج\nالصرف على الإعلانات: ${fmt(l.ads)} ج\nالأتعاب (${+(l.r*100).toFixed(2)}%): ${fmt(l.fee)} ج`;
+  try{await navigator.clipboard.writeText(t);toast('اتنسخ ✓')}catch(e){toast('مقدرتش أنسخ')}};
+$('amt').addEventListener('input',calc);
+$('rate').addEventListener('input',()=>{st.rate=num($('rate').value);chips();calc()});
+$('amt').value=st.amt||'';$('rate').value=st.rate;
+seg('dirSeg','dir');seg('modeSeg','mode');chips();calc();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>

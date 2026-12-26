@@ -1,0 +1,19 @@
+{
+  "id": "/ads-fee-calc/",
+  "name": "حاسبة الإعلانات والنسبة",
+  "short_name": "Ads Fee Calc",
+  "description": "احسب الصرف على الإعلانات والأتعاب من أي مبلغ وأي نسبة",
+  "start_url": "/ads-fee-calc/",
+  "scope": "/ads-fee-calc/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0B1B33",
+  "theme_color": "#0B1B33",
+  "lang": "ar",
+  "dir": "rtl",
+  "icons": [
+    {"src": "/ads-fee-calc/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "/ads-fee-calc/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "/ads-fee-calc/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
